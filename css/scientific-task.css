@@ -1,0 +1,946 @@
+/* Scientific Colour Task - Full-screen passive exposure and rating */
+
+.scientific-page {
+    animation: fadeIn 0.3s ease-in;
+}
+
+/* Full-screen passive colour exposure */
+.fullscreen-passive {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: none;
+    z-index: 2000;
+    overflow: hidden;
+}
+
+.fullscreen-passive .phase-label,
+.fullscreen-passive .phase-timer,
+.fullscreen-passive .fixation-cross,
+.fullscreen-passive .fixation-dot {
+    display: block;
+}
+
+/* Keep phase label, timer, fixation cross/dot visible during timed exposure. */
+
+/* Colour exposure shown as a centred, wide box rather than a full-screen
+   flood — the AFT module handles longer full-screen colour exposure
+   separately, so this task only needs a clear, properly visible swatch. */
+.colour-box-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4f4f4;
+    z-index: 2000;
+}
+
+.colour-box-wide {
+    width: min(92vw, 1300px);
+    height: min(58vh, 520px);
+    border-radius: 18px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.18);
+}
+
+@media (max-width: 768px) {
+    .colour-box-wide {
+        width: 94vw;
+        height: 44vh;
+    }
+}
+
+/* Rating screen - colour as background, panel for responses */
+.rating-screen {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: background-color 0.2s ease;
+}
+
+.rating-panel {
+    background-color: #f0f0f0;
+    border-radius: 8px;
+    padding: 32px;
+    max-width: 600px;
+    width: 100%;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.rating-panel h3 {
+    font-size: var(--font-size-large);
+    margin-bottom: 20px;
+    margin-top: 0;
+    color: var(--color-primary);
+}
+
+.rating-group {
+    margin-bottom: 28px;
+}
+
+.rating-label {
+    display: block;
+    font-size: var(--font-size-base);
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: var(--color-primary);
+}
+
+.rating-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+}
+
+.rating-option {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.rating-option input[type="radio"],
+.rating-option input[type="checkbox"] {
+    margin-right: 12px;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+}
+
+.rating-option label {
+    font-size: var(--font-size-base);
+    cursor: pointer;
+    margin: 0;
+}
+
+textarea.emotion-text {
+    width: 100%;
+    padding: 12px;
+    font-size: var(--font-size-base);
+    border: 2px solid var(--color-border);
+    border-radius: 4px;
+    font-family: inherit;
+    min-height: 80px;
+}
+
+textarea.emotion-text:focus {
+    outline: var(--focus-outline);
+    border-color: var(--color-accent);
+}
+
+/* Scientific details (unobtrusive) */
+.stimulus-details {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    background-color: rgba(240, 240, 240, 0.95);
+    border-radius: 4px;
+    padding: 12px 16px;
+    font-size: 12px;
+    max-width: 200px;
+    color: #333;
+    border: 1px solid #ccc;
+    line-height: 1.4;
+}
+
+.stimulus-details dt {
+    font-weight: bold;
+    display: inline;
+}
+
+.stimulus-details dd {
+    display: inline;
+    margin: 0;
+}
+
+.stimulus-details dl {
+    margin: 0;
+    padding: 0;
+}
+
+.stimulus-details dd::after {
+    content: ' | ';
+    margin: 0 6px;
+}
+
+.stimulus-details dd:last-child::after {
+    content: '';
+}
+
+.provisional-notice {
+    font-size: 10px;
+    color: #666;
+    margin-top: 8px;
+    border-top: 1px solid #ccc;
+    padding-top: 8px;
+}
+
+/* Trial progress and controls */
+.trial-progress {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 16px;
+    background-color: #f9f9f9;
+    border-radius: 4px;
+}
+
+.progress-item {
+    text-align: center;
+    padding: 12px;
+    background-color: white;
+    border-radius: 4px;
+    border: 2px solid #ddd;
+}
+
+.progress-item-label {
+    font-size: 12px;
+    color: #666;
+    text-transform: uppercase;
+}
+
+.progress-item-value {
+    font-size: var(--font-size-large);
+    font-weight: bold;
+    color: var(--color-accent);
+    margin-top: 4px;
+}
+
+/* Mandatory break screen */
+.break-screen {
+    text-align: center;
+    padding: 32px;
+}
+
+.break-screen h2 {
+    color: var(--color-danger);
+    margin-bottom: 20px;
+}
+
+.break-screen p {
+    font-size: var(--font-size-large);
+    margin-bottom: 24px;
+}
+
+.break-timer {
+    font-size: 48px;
+    font-weight: bold;
+    color: var(--color-accent);
+    margin: 32px 0;
+}
+
+/* Full screen toggle */
+.fullscreen-toggle {
+    margin-bottom: 20px;
+}
+
+.fullscreen-notice {
+    background-color: #e7f3ff;
+    border-left: 4px solid var(--color-accent);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+/* Countdown timer */
+.countdown {
+    display: inline-block;
+    font-size: 24px;
+    font-weight: bold;
+    color: var(--color-danger);
+    margin: 0 8px;
+}
+
+/* Rating response buttons */
+.rating-button-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.rating-button-group button {
+    min-height: 50px;
+    font-size: var(--font-size-base);
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    .rating-panel {
+        padding: 20px;
+    }
+
+    .stimulus-details {
+        position: static;
+        max-width: 100%;
+        margin-top: 20px;
+    }
+
+    .rating-options {
+        grid-template-columns: 1fr;
+    }
+
+    .rating-button-group {
+        grid-template-columns: 1fr;
+    }
+
+    .break-timer {
+        font-size: 36px;
+    }
+}
+
+/* Improved participant-ready scientific task screens */
+.phase-timer {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    min-width: 64px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.88);
+    color: #111;
+    font-weight: 800;
+    font-size: 26px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+}
+
+.phase-label {
+    position: fixed;
+    top: 18px;
+    left: 22px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.88);
+    color: #111;
+    font-weight: 800;
+    font-size: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+}
+
+.fixation-cross {
+    display: block !important;
+    font-size: 96px;
+    line-height: 1;
+    font-weight: 900;
+    color: #111;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.4);
+}
+
+.fixation-dot {
+    display: block !important;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.72);
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.22);
+}
+
+.scientific-response-page,
+.memory-task-page,
+.improved-association {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.trial-title,
+.task-instruction,
+.colour-name-label {
+    font-size: 22px;
+    margin: 8px 0 18px;
+}
+
+.large-colour-box {
+    width: 100%;
+    max-width: 100%;
+    height: 300px;
+    margin: 16px auto 10px;
+    border: 4px solid #111;
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.16);
+}
+
+.stimulus-code-line {
+    max-width: 100%;
+    margin: 8px auto 22px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #f2f2f2;
+    border: 1px solid #d2d2d2;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #222;
+}
+
+.provisional-notice-inline {
+    display: block;
+    color: #555;
+    font-style: italic;
+    margin-top: 4px;
+}
+
+.question-card {
+    background: #ffffff;
+    border: 2px solid #d7d7d7;
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin: 18px 0;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+}
+
+.question-card h3 {
+    font-size: 22px;
+    margin: 0 0 12px;
+}
+
+.response-button-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+}
+
+.response-button-grid.emotion-grid {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.response-option {
+    min-height: 64px;
+    background: #f7f7f7;
+    border: 3px solid #b8b8b8;
+    color: #111;
+    border-radius: 12px;
+    font-size: 20px;
+    padding: 12px 16px;
+}
+
+.response-option:hover,
+.response-option.selected {
+    background: #fff2b8;
+    border-color: #111;
+    box-shadow: 0 0 0 4px #ffc107;
+    transform: none;
+}
+
+.emotion-grid .response-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 150px;
+}
+
+.emotion-icon-img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+}
+
+.emotion-option-label {
+    font-size: 16px;
+    line-height: 1.25;
+    text-align: center;
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .emotion-icon-img { width: 58px; height: 58px; }
+    .emotion-option-label { font-size: 14px; }
+    .emotion-grid .response-option { min-height: 120px; }
+}
+
+.other-text-wrap {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #fff8dd;
+    border: 2px solid #ffc107;
+}
+
+.other-text-wrap input {
+    margin-top: 8px;
+    font-size: 22px;
+    min-height: 54px;
+}
+
+/* Submit is always the first button in the markup — keep it front-and-
+   centre, sitting on its own row above the secondary actions (skip,
+   pause, stop) so it can never be confused with them. */
+.task-controls-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 34px;
+    padding-top: 22px;
+    border-top: 4px solid #ededed;
+}
+
+.task-controls-bottom > button {
+    width: min(320px, 100%);
+}
+
+.task-controls-bottom > button:first-child {
+    width: min(560px, 100%);
+    margin-bottom: 6px;
+}
+
+@media (max-width: 768px) {
+    .large-colour-box { height: 220px; }
+    .phase-timer { font-size: 20px; top: 10px; right: 10px; }
+    .phase-label { font-size: 16px; top: 10px; left: 10px; }
+    .fixation-cross { font-size: 72px; }
+}
+
+
+/* Old-interface preserved, but with larger experimental workspace */
+.scientific-page,
+.task-page,
+.task-placeholder,
+.summary-page,
+.setup-page,
+.consent-page,
+.aft-page,
+.scientific-response-page,
+.memory-task-page,
+.improved-association {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 28px 32px;
+}
+
+.scientific-response-page h2,
+.memory-task-page h2,
+.improved-association h2 {
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.scientific-progress-track {
+    width: 100%;
+    max-width: 930px;
+    height: 10px;
+    background: #e4e4e4;
+    border-radius: 999px;
+    margin: 8px auto 18px;
+    overflow: hidden;
+}
+
+.scientific-progress-fill {
+    height: 100%;
+    background: #28a745;
+    border-radius: 999px;
+}
+
+.large-colour-box {
+    height: 320px;
+}
+
+@media (min-width: 1200px) {
+    .large-colour-box {
+        max-width: 100%;
+        height: 360px;
+    }
+}
+
+/* ── Improved intensity scale: 5-point, horizontal ── */
+.intensity-scale-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+.intensity-scale-row .response-option {
+  flex-direction: column;
+  font-size: 16px;
+  padding: 10px 8px;
+  min-height: 70px;
+}
+.intensity-scale-row .response-option .intensity-num {
+  font-size: 26px;
+  font-weight: 900;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* ── Valence: 3-option row with semantic colour hints ── */
+.valence-grid .response-option[data-value="Pleasant"]   { border-color: #1d8a4a; }
+.valence-grid .response-option[data-value="Unsure"]     { border-color: #e09800; }
+.valence-grid .response-option[data-value="Unpleasant"] { border-color: #c0392b; }
+
+.valence-grid .response-option[data-value="Pleasant"].selected   { background:#e6f9ee; box-shadow: 0 0 0 4px #1d8a4a; }
+.valence-grid .response-option[data-value="Unsure"].selected     { background:#fff8e1; box-shadow: 0 0 0 4px #e09800; }
+.valence-grid .response-option[data-value="Unpleasant"].selected { background:#fde8e8; box-shadow: 0 0 0 4px #c0392b; }
+
+/* ── Researcher initials pill in header ── */
+.researcher-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.35);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   RATING PAGE — ATTRACTIVE REDESIGN
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Hide ALL text/timer during fullscreen colour exposure — Change 1 */
+.fullscreen-passive .phase-label,
+.fullscreen-passive .phase-timer { display: none !important; }
+
+/* Rating page header bar */
+.rating-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.rating-task-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  color: #fff;
+  padding: 7px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+}
+.memory-badge {
+  background: linear-gradient(135deg, #7b3f00, #c0751a);
+}
+.trial-counter {
+  font-size: 22px;
+  font-weight: 800;
+  color: #1a1a2e;
+}
+.trial-total { font-weight: 400; color: #888; font-size: 18px; }
+
+/* Progress bar */
+.progress-shell {
+  position: relative;
+  height: 12px;
+  background: #e8e8ee;
+  border-radius: 999px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0055cc, #00a6ff);
+  border-radius: 999px;
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.progress-fill-memory {
+  background: linear-gradient(90deg, #b36000, #f5a623);
+}
+.progress-label {
+  position: absolute;
+  right: 0;
+  top: -22px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #888;
+}
+
+/* Colour swatch + metadata row — the swatch is stacked full-width and
+   tall so the participant can see the colour properly, with the
+   metadata line shown underneath rather than squeezed beside it. */
+.colour-swatch-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.rating-swatch {
+  width: 100% !important;
+  min-width: unset;
+  height: 320px !important;
+  flex-shrink: 0;
+}
+.stim-meta {
+  font-size: 12px;
+  color: #555;
+  display: block;
+  margin-top: 4px;
+  font-family: 'Consolas', monospace;
+}
+
+/* Instruction line */
+.rating-instruction {
+  font-size: 17px;
+  color: #555;
+  margin: 0 0 20px;
+  font-style: italic;
+}
+
+/* Question cards — coloured left border per question type */
+.question-card {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 20px 22px;
+  margin: 14px 0;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  border: 1.5px solid #e8e8f0;
+  transition: box-shadow 0.2s;
+}
+.question-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.10); }
+
+.qcard-valence  { border-left: 5px solid #0055cc; }
+.qcard-arousal  { border-left: 5px solid #e09800; }
+.qcard-emotion  { border-left: 5px solid #7b3fa1; }
+.qcard-intensity{ border-left: 5px solid #1d8a4a; }
+
+.qcard-num {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 50%;
+  background: #1a1a2e;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+.qcard-valence  .qcard-num { background: #0055cc; }
+.qcard-arousal  .qcard-num { background: #e09800; }
+.qcard-emotion  .qcard-num { background: #7b3fa1; }
+.qcard-intensity.qcard-num { background: #1d8a4a; }
+
+.qcard-body { flex: 1; }
+.qcard-body h3 { font-size: 19px; margin: 0 0 4px; }
+.qcard-hint { font-size: 14px; color: #777; margin: 0 0 14px; }
+
+.qcard-scale-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f0f4ff;
+  color: #0055cc;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.qcard-arousal .qcard-scale-tag  { background: #fff8e0; color: #a07000; }
+.qcard-intensity .qcard-scale-tag{ background: #fff8e0; color: #a07000; }
+
+/* Submit button — prominent */
+.btn-submit-main {
+  font-size: 22px !important;
+  min-height: 64px !important;
+  letter-spacing: 0.5px;
+  background: linear-gradient(135deg, #1d8a4a, #27ae60) !important;
+  box-shadow: 0 4px 18px rgba(29,138,74,0.35) !important;
+}
+.btn-submit-main:hover {
+  background: linear-gradient(135deg, #166339, #219150) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: 0 6px 22px rgba(29,138,74,0.45) !important;
+}
+
+/* Break screen */
+.break-icon { font-size: 52px; margin-bottom: 12px; }
+.break-sub  { font-size: 16px; color: #888; margin-top: 0; }
+
+/* ══════════════════════════════════════════════════════════════════
+   SAM SCALE — Self-Assessment Manikin (1–9 bipolar)
+   Based on Russell's circumplex model
+   ══════════════════════════════════════════════════════════════════ */
+
+.sam-scale-wrap { margin-top: 6px; }
+
+.sam-emoji-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sam-emoji {
+  font-size: 64px;
+  line-height: 1;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.12));
+}
+
+.sam-emoji.emoji-img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.sam-track {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 6px;
+}
+
+.sam-btn {
+  min-height: 54px;
+  width: 100%;
+  border-radius: 10px;
+  border: 2.5px solid #c8cfe0;
+  background: #f4f6fb;
+  color: #1a1a2e;
+  font-size: 19px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+  padding: 0;
+}
+
+.sam-btn:hover {
+  border-color: #0055cc;
+  background: #e8f0ff;
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 4px 14px rgba(0,85,204,0.2);
+  color: #0055cc;
+}
+
+.sam-btn.sam-selected {
+  background: linear-gradient(135deg, #0055cc, #338fff);
+  color: #fff;
+  border-color: #0044aa;
+  transform: translateY(-2px) scale(1.08);
+  box-shadow: 0 5px 16px rgba(0,85,204,0.35);
+}
+
+/* Colour the middle button differently */
+.sam-track .sam-btn:nth-child(5) { border-style: dashed; border-color: #aab; }
+.sam-track .sam-btn:nth-child(5).sam-selected { border-style: solid; }
+
+.sam-labels-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 52px 0;
+  font-size: 13px;
+  color: #777;
+  font-weight: 600;
+}
+.sam-label-mid { color: #aaa; font-weight: 400; }
+
+/* Arousal SAM buttons – amber on selection */
+.qcard-arousal .sam-btn.sam-selected {
+  background: linear-gradient(135deg, #e09800, #f5c518);
+  border-color: #b07800;
+  box-shadow: 0 5px 16px rgba(224,152,0,0.35);
+}
+.qcard-arousal .sam-btn:hover {
+  border-color: #e09800;
+  background: #fff8e0;
+  color: #a07000;
+  box-shadow: 0 4px 14px rgba(224,152,0,0.18);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   LIKERT FAMILIARITY SCALE (1–5) — Indian Memory Task
+   ══════════════════════════════════════════════════════════════════ */
+
+.likert-wrap { margin-top: 6px; }
+
+.likert-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.likert-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 80px;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 2.5px solid #c8cfe0;
+  background: #f4f6fb;
+  color: #1a1a2e;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-align: center;
+}
+
+.likert-btn:hover {
+  border-color: #b36000;
+  background: #fff8ee;
+  transform: translateY(-3px);
+  box-shadow: 0 4px 14px rgba(179,96,0,0.18);
+}
+
+.likert-btn.likert-selected {
+  background: linear-gradient(135deg, #b36000, #f5a623);
+  color: #fff;
+  border-color: #8a4800;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 5px 16px rgba(179,96,0,0.35);
+}
+
+.likert-num {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.likert-word {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.likert-axis-labels {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0 0;
+  font-size: 12px;
+  color: #999;
+  font-weight: 600;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .colour-swatch-row { flex-direction: column; }
+  .rating-swatch { width: 100% !important; min-width: unset; height: 220px !important; }
+  .sam-emoji { font-size: 46px; }
+  .sam-emoji.emoji-img { width: 46px; height: 46px; }
+  .sam-btn   { min-height: 42px; font-size: 16px; }
+  .likert-btn { min-height: 64px; }
+  .likert-num { font-size: 20px; }
+  .likert-word{ font-size: 11px; }
+}
+
+@media (max-width: 480px) {
+  .sam-track { gap: 3px; }
+  .sam-btn   { font-size: 14px; }
+  .sam-emoji { font-size: 22px; }
+  .sam-emoji.emoji-img { width: 22px; height: 22px; }
+}

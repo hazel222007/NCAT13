@@ -1,0 +1,249 @@
+/* NeuroColor Atlas Test – Research Version 2 | Global Styles */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --color-primary:   #1a1a2e;
+  --color-secondary: #ffffff;
+  --color-accent:    #0055cc;
+  --color-success:   #1d8a4a;
+  --color-warning:   #e09800;
+  --color-danger:    #c0392b;
+  --color-surface:   #f7f8fc;
+  --color-border:    #d0d5e0;
+  --font-size-base:  18px;
+  --font-size-large: 22px;
+  --font-size-xlarge:30px;
+  --button-padding:  14px 22px;
+  --focus-outline:   3px solid #f0a500;
+  --radius:          10px;
+  --shadow:          0 2px 12px rgba(0,0,0,0.08);
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  font-size: var(--font-size-base);
+  line-height: 1.65;
+}
+
+.app-container { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ── Header ── */
+.app-header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  color: var(--color-secondary);
+  padding: 20px 32px;
+  text-align: center;
+  border-bottom: 3px solid var(--color-accent);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+.app-header h1 {
+  font-size: var(--font-size-xlarge);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+.session-info {
+  font-size: 13px;
+  opacity: 0.75;
+  font-family: 'Consolas', monospace;
+  letter-spacing: 0.3px;
+}
+
+/* ── Main content ── */
+.main-content {
+  flex: 1;
+  padding: 32px 24px;
+  max-width: 1180px;
+  margin: 0 auto;
+  width: min(96vw, 1180px);
+}
+
+/* ── Footer ── */
+.app-footer {
+  background: #1a1a2e;
+  color: rgba(255,255,255,0.6);
+  text-align: center;
+  padding: 14px;
+  border-top: 2px solid var(--color-accent);
+  font-size: 13px;
+}
+
+/* ── Page fade ── */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.page { animation: fadeIn 0.3s ease-in; }
+
+/* ── Form elements ── */
+.form-group { margin-bottom: 22px; }
+
+label {
+  display: block;
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--color-primary);
+}
+
+.field-hint {
+  display: block;
+  font-size: 13px;
+  color: #666;
+  margin-top: 5px;
+  font-style: italic;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="time"],
+select,
+textarea {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: var(--font-size-base);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--color-primary);
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="email"]:focus,
+input[type="time"]:focus,
+select:focus,
+textarea:focus {
+  outline: var(--focus-outline);
+  border-color: var(--color-accent);
+}
+
+input[type="radio"],
+input[type="checkbox"] { width: 22px; height: 22px; margin-right: 12px; cursor: pointer; accent-color: var(--color-accent); }
+
+.radio-item,
+.checkbox-item { margin-bottom: 12px; display: flex; align-items: center; font-size: var(--font-size-large); }
+
+/* ── Consent checkbox ── */
+.consent-checkbox-item {
+  background: #f0f5ff;
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin: 24px 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* ── Buttons ── */
+.button-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+}
+
+button {
+  padding: var(--button-padding);
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  border: none;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+  min-height: 56px;
+  letter-spacing: 0.2px;
+}
+button:focus { outline: var(--focus-outline); }
+button:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,0.18); filter: brightness(1.07); }
+button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; filter: none; }
+
+.btn-primary   { background: var(--color-accent);   color: #fff; }
+.btn-success   { background: var(--color-success);  color: #fff; }
+.btn-warning   { background: var(--color-warning);  color: #111; }
+.btn-danger    { background: var(--color-danger);   color: #fff; }
+.btn-secondary { background: #5a6575;               color: #fff; }
+
+/* ── Alerts ── */
+.alert {
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  border-radius: var(--radius);
+  font-size: 16px;
+  border-left: 5px solid;
+}
+.alert-info    { background: #e8f2ff; border-color: var(--color-accent); color: #003380; }
+.alert-success { background: #e6f9ee; border-color: var(--color-success); color: #0d5c2e; }
+.alert-warning { background: #fff8e1; border-color: var(--color-warning); color: #7a5c00; }
+.alert-danger  { background: #fde8e8; border-color: var(--color-danger);  color: #7a0d0d; }
+
+/* ── Headings ── */
+h2 { font-size: var(--font-size-xlarge); margin-bottom: 20px; color: var(--color-primary); font-weight: 800; }
+h3 { font-size: var(--font-size-large);  margin-top: 18px; margin-bottom: 14px; color: var(--color-primary); }
+p  { margin-bottom: 14px; line-height: 1.8; }
+
+/* ── Setup page improvements ── */
+.setup-header { text-align: center; margin-bottom: 32px; }
+.setup-logo   { font-size: 52px; margin-bottom: 12px; }
+.setup-subtitle { color: #555; font-size: 16px; margin-top: 6px; }
+
+/* ── Summary page improvements ── */
+.summary-hero { text-align: center; margin-bottom: 32px; }
+.summary-check {
+  width: 72px; height: 72px;
+  background: var(--color-success);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 36px;
+  line-height: 72px;
+  margin: 0 auto 16px;
+  font-weight: 900;
+}
+.summary-subtitle { color: #555; font-size: 17px; }
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.summary-card {
+  background: #fff;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.summary-card-label { font-size: 12px; text-transform: uppercase; color: #777; letter-spacing: 0.8px; font-weight: 600; }
+.summary-card-value { font-size: 17px; font-weight: 700; color: var(--color-primary); word-break: break-all; }
+.summary-card-value.mono { font-family: 'Consolas', monospace; font-size: 13px; color: #444; }
+
+.csv-auto-notice { font-size: 16px; }
+.csv-status-badge { color: var(--color-success); font-size: 14px; font-weight: 700; margin-top: 4px; display: block; }
+.summary-buttons { margin-top: 20px; }
+
+/* ── Task start page ── */
+.task-start-page { text-align: center; padding-top: 32px !important; }
+.task-start-icon { font-size: 52px; margin-bottom: 16px; }
+.task-start-desc { color: #555; font-size: 18px; max-width: 540px; margin: 0 auto 28px; }
+.task-start-buttons { max-width: 640px; margin: 0 auto; }
+.btn-begin { font-size: 22px !important; min-height: 68px !important; }
+
+/* ── Accessibility ── */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* ── Mobile ── */
+@media (max-width: 768px) {
+  .app-header h1 { font-size: 22px; }
+  .main-content  { padding: 18px 14px; }
+  .button-container { grid-template-columns: 1fr; }
+  button { min-height: 50px; font-size: 17px; }
+  .summary-grid { grid-template-columns: 1fr 1fr; }
+}
